@@ -79,6 +79,11 @@ namespace Umbraco.Commerce.PaymentProviders.PayPal
             return await base.GetOrderReferenceAsync(ctx, cancellationToken).ConfigureAwait(false);
         }
 
+        // Nothing to close at PayPal: Core drops the old PayPal order's webhook because its reference no longer
+        // matches the reset order, so it is never authorized or captured.
+        public override Task CloseOpenPaymentAsync(PaymentProviderContext<PayPalCheckoutOneTimeSettings> ctx, CancellationToken cancellationToken = default)
+            => Task.CompletedTask;
+
         public override async Task<PaymentFormResult> GenerateFormAsync(PaymentProviderContext<PayPalCheckoutOneTimeSettings> ctx, CancellationToken cancellationToken = default)
         {
             // Get currency information
