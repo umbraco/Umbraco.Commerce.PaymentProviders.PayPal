@@ -79,6 +79,13 @@ namespace Umbraco.Commerce.PaymentProviders.PayPal
             return await base.GetOrderReferenceAsync(ctx, cancellationToken).ConfigureAwait(false);
         }
 
+        // Nothing to close at PayPal. The webhook would authorize/capture an APPROVED order itself, but Core's
+        // PaymentRequestHandler.HandleRequestWithoutOrderAsync drops the request first: usually because a reset
+        // cleared the order number, or the reference (Id + OrderNumber, from custom_id) no longer matches after a
+        // restarted checkout. IsForOrder is a second guard.
+        public override Task CloseOpenPaymentAsync(PaymentProviderContext<PayPalCheckoutOneTimeSettings> ctx, CancellationToken cancellationToken = default)
+            => Task.CompletedTask;
+
         public override async Task<PaymentFormResult> GenerateFormAsync(PaymentProviderContext<PayPalCheckoutOneTimeSettings> ctx, CancellationToken cancellationToken = default)
         {
             // Get currency information
